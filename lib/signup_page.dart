@@ -1,24 +1,6 @@
 import 'package:flutter/material.dart';
+
 import 'akun.dart';
-
-// model
-class UserAccount {
-  String name;
-  String email;
-  String phone;
-  String password;
-
-  UserAccount({
-    required this.name,
-    required this.email,
-    required this.phone,
-    required this.password,
-  });
-}
-
-class AuthStorage {
-  static final List<UserAccount> registeredUsers = [];
-}
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -48,60 +30,41 @@ class _SignUpPageState extends State<SignUpPage> {
     super.dispose();
   }
 
-  Future<void> _handleSignUp() async   {
-    if (_formKey.currentState!.validate()) {
-      final email = _emailController.text.trim();
+  Future<void> _handleSignUp() async {
+    if (!_formKey.currentState!.validate()) return;
 
-      // cek email
-      final isExist = AuthStorage.registeredUsers.any(
-        (user) => user.email.toLowerCase() == email.toLowerCase(),
-      );
+    final berhasil = await Akun.daftar(
+      nama: _nameController.text,
+      email: _emailController.text,
+      telepon: _phoneController.text,
+      password: _passwordController.text,
+    );
 
-      if (isExist) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-              'Email sudah terdaftar! Silakan langsung masuk.',
-            ),
-            backgroundColor: Colors.redAccent,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        );
-        return;
-      }
+    if (!mounted) return;
 
-      // nyimpen akun
-      AuthStorage.registeredUsers.add(
-        UserAccount(
-          name: _nameController.text.trim(),
-          email: email,
-          phone: _phoneController.text.trim(),
-          password: _passwordController.text,
-        ),
-      );
-
+    if (!berhasil) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Akun berhasil dibuat! Silakan masuk.'),
-          backgroundColor: const Color(0xFF4F46E5),
+          content: const Text('Email sudah terdaftar! Silakan langsung masuk.'),
+          backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
       );
-       await Akun.simpan(
-        _nameController.text.trim(),
-        _emailController.text.trim(),
-        _phoneController.text.trim(),
-        _passwordController.text,
-      );
-      if (!mounted) return;
-      Navigator.pop(context);
+      return;
     }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Akun berhasil dibuat! Silakan masuk.'),
+        backgroundColor: const Color(0xFF4F46E5),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+    Navigator.pop(context);
   }
 
   @override

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+
 import 'akun.dart';
 import 'signup_page.dart';
 import 'home_page.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'paga/main_nav_screen.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -24,7 +28,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-    Future<void> _handleLogin() async {
+  Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
     final cocok = await Akun.login(
@@ -43,7 +47,7 @@ class _LoginPageState extends State<LoginPage> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => HomePage(
+        builder: (_) => MainNavScreen(
           nama: p.getString('nama') ?? '',
           email: p.getString('email') ?? '',
           telepon: p.getString('telepon') ?? '',

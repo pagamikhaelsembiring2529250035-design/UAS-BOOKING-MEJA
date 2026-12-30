@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'home_page.dart';
 import 'login_page.dart';
+import 'paga/main_nav_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final p = await SharedPreferences.getInstance();
   final sudahLogin = p.getBool('sudahLogin') ?? false;
 
-  runApp(MyApp(
-    halamanAwal: sudahLogin
-        ? HomePage(
-            nama: p.getString('nama') ?? '',
-            email: p.getString('email') ?? '',
-            telepon: p.getString('telepon') ?? '',
-          )
-        : const LoginPage(),
-  ));
+  runApp(
+    MyApp(
+      halamanAwal: sudahLogin
+          ? MainNavScreen(
+              nama: p.getString('nama') ?? '',
+              email: p.getString('email') ?? '',
+              telepon: p.getString('telepon') ?? '',
+            )
+          : const LoginPage(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

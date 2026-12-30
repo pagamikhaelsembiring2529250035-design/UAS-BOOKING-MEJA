@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
-
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'akun.dart';
 import 'login_page.dart';
+import 'paga/transaksi_Screen.dart';
 
 class ProfilePage extends StatefulWidget {
   final String initialName;
@@ -28,9 +29,16 @@ class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController _nameController;
   late TextEditingController _emailController;
   late TextEditingController _phoneController;
+  Uint8List? _foto;
 
   @override
-  Uint8List? _foto;
+  void initState() {
+    super.initState();
+    _muatFoto();
+    _nameController = TextEditingController(text: widget.initialName);
+    _emailController = TextEditingController(text: widget.initialEmail);
+    _phoneController = TextEditingController(text: widget.initialPhone);
+  }
 
   Future<void> _muatFoto() async {
     final prefs = await SharedPreferences.getInstance();
@@ -48,8 +56,7 @@ class _ProfilePageState extends State<ProfilePage> {
     if (file == null) return;
 
     final bytes = await file.readAsBytes();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('foto', base64Encode(bytes));
+    await Akun.simpanFoto(base64Encode(bytes));
     if (!mounted) return;
     setState(() => _foto = bytes);
   }
@@ -83,14 +90,6 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  void initState() {
-    super.initState();
-    _muatFoto();
-    _nameController = TextEditingController(text: widget.initialName);
-    _emailController = TextEditingController(text: widget.initialEmail);
-    _phoneController = TextEditingController(text: widget.initialPhone);
-  }
-
   @override
   void dispose() {
     _nameController.dispose();
@@ -105,7 +104,13 @@ class _ProfilePageState extends State<ProfilePage> {
     return text[0].toUpperCase();
   }
 
-  void _handleSave() {
+  Future<void> _handleSave() async {
+    await Akun.updateProfil(
+      nama: _nameController.text,
+      email: _emailController.text,
+      telepon: _phoneController.text,
+    );
+    if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -117,7 +122,10 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  void _handleLogout() {
+  Future<void> _handleLogout() async {
+    await Akun.logout();
+    DataTransaksi.daftarRiwayat.clear();
+    if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => const LoginPage()),
@@ -146,43 +154,43 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                            GestureDetector(
-                              onTap: _pilihSumber,
-                              child: Stack(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 42,
-                                    backgroundColor: const Color(0xFFDDDBF8),
-                                    backgroundImage: _foto != null
-                                        ? MemoryImage(_foto!)
-                                        : null,
-                                    child: _foto == null
-                                        ? Text(
-                                            _initialLetter,
-                                            style: const TextStyle(
-                                              fontSize: 34,
-                                              fontWeight: FontWeight.w800,
-                                              color: Color(0xFF4F46E5),
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                  const Positioned(
-                                    right: 0,
-                                    bottom: 0,
-                                    child: CircleAvatar(
-                                      radius: 14,
-                                      backgroundColor: Color(0xFF4F46E5),
-                                      child: Icon(
-                                        Icons.camera_alt,
-                                        size: 16,
-                                        color: Colors.white,
-                                      ),
+                          GestureDetector(
+                            onTap: _pilihSumber,
+                            child: Stack(
+                              children: [
+                                CircleAvatar(
+                                  radius: 42,
+                                  backgroundColor: const Color(0xFFDDDBF8),
+                                  backgroundImage: _foto != null
+                                      ? MemoryImage(_foto!)
+                                      : null,
+                                  child: _foto == null
+                                      ? Text(
+                                          _initialLetter,
+                                          style: const TextStyle(
+                                            fontSize: 34,
+                                            fontWeight: FontWeight.w800,
+                                            color: Color(0xFF4F46E5),
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                                const Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: CircleAvatar(
+                                    radius: 14,
+                                    backgroundColor: Color(0xFF4F46E5),
+                                    child: Icon(
+                                      Icons.camera_alt,
+                                      size: 16,
+                                      color: Colors.white,
                                     ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
+                          ),
                           const SizedBox(height: 24),
 
                           _buildLabel('Nama'),
@@ -354,9 +362,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const BackButton(
-                          color: Colors.white,
-                        ), // ← tambahkan baris ini
+                        const BackButton(color: Colors.white),
                         const Text(
                           'Profil Saya',
                           style: TextStyle(

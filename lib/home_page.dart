@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'profile_page.dart';
+import 'paga/konfirmasi_Screen.dart';
+import 'paga/transaksi_Screen.dart';
 
 const biru = Color(0xFF2563EB);
 const ungu = Color(0xFF7C3AED);
@@ -29,10 +31,10 @@ class Menu {
 
 const daftarMeja = [
   Meja(1, 2),
-  Meja(2, 2, terisi: true),
+  Meja(2, 2),
   Meja(3, 4),
   Meja(4, 4),
-  Meja(5, 6, terisi: true),
+  Meja(5, 6),
   Meja(6, 6),
 ];
 
@@ -133,9 +135,22 @@ class _HomePageState extends State<HomePage> {
   }
 
   void lanjut() {
-    // Nanti diganti Navigator.push ke halaman konfirmasi.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Meja $mejaDipilih, total ${rupiah(total)}')),
+    final itemsTerpilih = pesanan.entries
+        .map(
+          (e) => ItemPesanan(
+            nama: e.key.nama,
+            jumlah: e.value,
+            harga: e.key.harga,
+          ),
+        )
+        .toList();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            KonfirmasiScreen(nomorMeja: '$mejaDipilih', items: itemsTerpilih),
+      ),
     );
   }
 
@@ -390,7 +405,7 @@ class _HomePageState extends State<HomePage> {
             ),
             child: Text(
               bisaLanjut
-                  ? 'Pesan sekarang, ${rupiah(total)}'
+                  ? 'Pesan sekarang ${rupiah(total)}'
                   : 'Pilih meja dan menu dulu',
             ),
           ),
