@@ -44,10 +44,7 @@ class _LoginPageState extends State<LoginPage> {
           return SingleChildScrollView(
             child: Column(
               children: [
-                // Header Biru - Ungu dengan dekorasi lingkaran
                 _buildHeader(constraints.maxWidth),
-
-                // Form Responsif (maksimal lebar 480px untuk Web/Tablet)
                 Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
@@ -181,7 +178,6 @@ class _LoginPageState extends State<LoginPage> {
       ),
       child: Stack(
         children: [
-          // Lingkaran dekorasi kanan atas
           Positioned(
             top: -50,
             right: -40,
@@ -206,7 +202,6 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
-          // Konten Teks & Logo
           SafeArea(
             bottom: false,
             child: Center(

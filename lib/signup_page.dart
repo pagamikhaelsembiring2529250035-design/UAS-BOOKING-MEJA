@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'profile_page.dart';
+
+import 'home_page.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -34,10 +35,10 @@ class _SignUpPageState extends State<SignUpPage> {
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (context) => ProfilePage(
-            initialName: _nameController.text.trim(),
-            initialEmail: _emailController.text.trim(),
-            initialPhone: _phoneController.text.trim(),
+          builder: (context) => HomePage(
+            nama: _nameController.text.trim(),
+            email: _emailController.text.trim(),
+            telepon: _phoneController.text.trim(),
           ),
         ),
         (route) => false,

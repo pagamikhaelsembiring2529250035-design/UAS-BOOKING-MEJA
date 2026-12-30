@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'login_page.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -45,7 +46,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _handleSave() {
-    setState(() {}); // Memperbarui huruf inisial avatar jika nama diubah
+    setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Data profil berhasil disimpan!'),
@@ -100,7 +101,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                 end: Alignment.bottomRight,
                               ),
                               border: Border.all(
-                                color: const Color(0xFF5B4BDB).withOpacity(0.35),
+                                color: const Color(0xFF5B4BDB)
+                                    .withOpacity(0.35),
                                 width: 2,
                               ),
                             ),
@@ -152,8 +154,6 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           const SizedBox(height: 30),
-
-                          // Tombol Simpan
                           Container(
                             width: double.infinity,
                             height: 54,
@@ -189,8 +189,6 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           const SizedBox(height: 14),
-
-                          // Tombol Keluar
                           SizedBox(
                             width: double.infinity,
                             height: 54,
@@ -288,6 +286,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Tombol kembali ke Home
+                        const BackButton(color: Colors.white),
+                        const SizedBox(height: 8),
                         const Text(
                           'Profil Saya',
                           style: TextStyle(
