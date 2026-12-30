@@ -1,6 +1,23 @@
 import 'package:flutter/material.dart';
 
-import 'home_page.dart';
+// model
+class UserAccount {
+  String name;
+  String email;
+  String phone;
+  String password;
+
+  UserAccount({
+    required this.name,
+    required this.email,
+    required this.phone,
+    required this.password,
+  });
+}
+
+class AuthStorage {
+  static final List<UserAccount> registeredUsers = [];
+}
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -32,17 +49,52 @@ class _SignUpPageState extends State<SignUpPage> {
 
   void _handleSignUp() {
     if (_formKey.currentState!.validate()) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (context) => HomePage(
-            nama: _nameController.text.trim(),
-            email: _emailController.text.trim(),
-            telepon: _phoneController.text.trim(),
+      final email = _emailController.text.trim();
+
+      // cek email
+      final isExist = AuthStorage.registeredUsers.any(
+        (user) => user.email.toLowerCase() == email.toLowerCase(),
+      );
+
+      if (isExist) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text(
+              'Email sudah terdaftar! Silakan langsung masuk.',
+            ),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+        return;
+      }
+
+      // nyimpen akun
+      AuthStorage.registeredUsers.add(
+        UserAccount(
+          name: _nameController.text.trim(),
+          email: email,
+          phone: _phoneController.text.trim(),
+          password: _passwordController.text,
+        ),
+      );
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Akun berhasil dibuat! Silakan masuk.'),
+          backgroundColor: const Color(0xFF4F46E5),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
-        (route) => false,
       );
+
+      // back ke login abis regis jadi : regis - login - masuk home page
+      Navigator.pop(context);
     }
   }
 
@@ -176,7 +228,6 @@ class _SignUpPageState extends State<SignUpPage> {
                             ),
                             const SizedBox(height: 28),
 
-                            // Tombol Daftar
                             Container(
                               width: double.infinity,
                               height: 54,
@@ -216,7 +267,6 @@ class _SignUpPageState extends State<SignUpPage> {
                             ),
                             const SizedBox(height: 16),
 
-                            // Tautan kembali ke Masuk
                             Center(
                               child: TextButton(
                                 onPressed: () => Navigator.pop(context),
@@ -384,5 +434,3 @@ class _SignUpPageState extends State<SignUpPage> {
     );
   }
 }
-
-// mas paga

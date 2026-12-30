@@ -9,9 +9,9 @@ class ProfilePage extends StatefulWidget {
 
   const ProfilePage({
     super.key,
-    this.initialName = 'Nama Pengguna',
-    this.initialEmail = 'nama@email.com',
-    this.initialPhone = '08xxxxxxxxxx',
+    this.initialName = '',
+    this.initialEmail = '',
+    this.initialPhone = '',
   });
 
   @override
@@ -86,7 +86,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Avatar Inisial
                           Container(
                             width: 84,
                             height: 84,
@@ -154,6 +153,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           const SizedBox(height: 30),
+
                           Container(
                             width: double.infinity,
                             height: 54,
@@ -189,6 +189,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           const SizedBox(height: 14),
+
                           SizedBox(
                             width: double.infinity,
                             height: 54,
@@ -286,9 +287,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Tombol kembali ke Home
-                        const BackButton(color: Colors.white),
-                        const SizedBox(height: 8),
                         const Text(
                           'Profil Saya',
                           style: TextStyle(
@@ -350,4 +348,4 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 }
-// mas farel
+

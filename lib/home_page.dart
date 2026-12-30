@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'profile_page.dart';
+import 'signup_page.dart';
+import 'home_page.dart';
 
 class Meja {
   final int nomor;
@@ -37,9 +38,9 @@ const daftarMenu = [
 
 String rupiah(int angka) {
   final teks = angka.toString().replaceAllMapped(
-        RegExp(r'\B(?=(\d{3})+(?!\d))'),
-        (_) => '.',
-      );
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => '.',
+  );
   return 'Rp $teks';
 }
 
@@ -86,9 +87,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget judul(String teks) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 10),
-        child: Text(teks, style: Theme.of(context).textTheme.titleMedium),
-      );
+    padding: const EdgeInsets.only(top: 8, bottom: 10),
+    child: Text(teks, style: Theme.of(context).textTheme.titleMedium),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -107,10 +108,10 @@ class _HomePageState extends State<HomePage> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => ProfilePage(
-                  initialName: widget.nama,
-                  initialEmail: widget.email,
-                  initialPhone: widget.telepon,
+                builder: (_) => HomePage(
+                  nama: widget.nama,
+                  email: widget.email,
+                  telepon: widget.telepon,
                 ),
               ),
             ),

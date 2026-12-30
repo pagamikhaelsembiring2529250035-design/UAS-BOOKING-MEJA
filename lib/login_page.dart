@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'signup_page.dart';
-import 'profile_page.dart';
+import 'home_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -25,11 +25,39 @@ class _LoginPageState extends State<LoginPage> {
 
   void _handleLogin() {
     if (_formKey.currentState!.validate()) {
+      final email = _emailController.text.trim();
+      final password = _passwordController.text;
+
+      // Cari akun di AuthStorage
+      final matchedUsers = AuthStorage.registeredUsers.where(
+        (user) =>
+            user.email.toLowerCase() == email.toLowerCase() &&
+            user.password == password,
+      );
+
+      if (matchedUsers.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text(
+              'Akun tidak ditemukan, silakan daftar terlebih dahulu!',
+            ),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+        return;
+      }
+
+      final user = matchedUsers.first;
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (context) =>
-              ProfilePage(initialEmail: _emailController.text.trim()),
+              HomePage(nama: user.name, email: user.email, telepon: user.phone),
         ),
       );
     }
@@ -44,7 +72,7 @@ class _LoginPageState extends State<LoginPage> {
           return SingleChildScrollView(
             child: Column(
               children: [
-                _buildHeader(constraints.maxWidth),
+                _buildHeader(),
                 Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
@@ -101,14 +129,12 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             const SizedBox(height: 32),
 
-                            // Tombol Masuk (Gradasi)
                             _GradientButton(
                               text: 'Masuk',
                               onPressed: _handleLogin,
                             ),
                             const SizedBox(height: 14),
 
-                            // Tombol Buat akun baru (Outline)
                             SizedBox(
                               width: double.infinity,
                               height: 54,
@@ -155,7 +181,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget _buildHeader(double width) {
+  Widget _buildHeader() {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
