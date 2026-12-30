@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-
+import 'akun.dart';
 import 'signup_page.dart';
 import 'home_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -23,44 +24,32 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _handleLogin() {
-    if (_formKey.currentState!.validate()) {
-      final email = _emailController.text.trim();
-      final password = _passwordController.text;
+    Future<void> _handleLogin() async {
+    if (!_formKey.currentState!.validate()) return;
 
-      // Cari akun di AuthStorage
-      final matchedUsers = AuthStorage.registeredUsers.where(
-        (user) =>
-            user.email.toLowerCase() == email.toLowerCase() &&
-            user.password == password,
+    final cocok = await Akun.login(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
+    final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
+
+    if (!cocok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Email atau password salah')),
       );
-
-      if (matchedUsers.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-              'Akun tidak ditemukan, silakan daftar terlebih dahulu!',
-            ),
-            backgroundColor: Colors.redAccent,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        );
-        return;
-      }
-
-      final user = matchedUsers.first;
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              HomePage(nama: user.name, email: user.email, telepon: user.phone),
-        ),
-      );
+      return;
     }
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HomePage(
+          nama: p.getString('nama') ?? '',
+          email: p.getString('email') ?? '',
+          telepon: p.getString('telepon') ?? '',
+        ),
+      ),
+    );
   }
 
   @override

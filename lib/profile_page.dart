@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'login_page.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -24,8 +30,62 @@ class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController _phoneController;
 
   @override
+  Uint8List? _foto;
+
+  Future<void> _muatFoto() async {
+    final prefs = await SharedPreferences.getInstance();
+    final data = prefs.getString('foto');
+    if (data == null || !mounted) return;
+    setState(() => _foto = base64Decode(data));
+  }
+
+  Future<void> _ambilFoto(ImageSource sumber) async {
+    final file = await ImagePicker().pickImage(
+      source: sumber,
+      maxWidth: 512,
+      imageQuality: 80,
+    );
+    if (file == null) return;
+
+    final bytes = await file.readAsBytes();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('foto', base64Encode(bytes));
+    if (!mounted) return;
+    setState(() => _foto = bytes);
+  }
+
+  void _pilihSumber() {
+    showModalBottomSheet(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Galeri'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _ambilFoto(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Kamera'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _ambilFoto(ImageSource.camera);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void initState() {
     super.initState();
+    _muatFoto();
     _nameController = TextEditingController(text: widget.initialName);
     _emailController = TextEditingController(text: widget.initialEmail);
     _phoneController = TextEditingController(text: widget.initialPhone);
@@ -86,36 +146,43 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 84,
-                            height: 84,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [
-                                  const Color(0xFF2563EB).withOpacity(0.18),
-                                  const Color(0xFF7C3AED).withOpacity(0.22),
+                            GestureDetector(
+                              onTap: _pilihSumber,
+                              child: Stack(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 42,
+                                    backgroundColor: const Color(0xFFDDDBF8),
+                                    backgroundImage: _foto != null
+                                        ? MemoryImage(_foto!)
+                                        : null,
+                                    child: _foto == null
+                                        ? Text(
+                                            _initialLetter,
+                                            style: const TextStyle(
+                                              fontSize: 34,
+                                              fontWeight: FontWeight.w800,
+                                              color: Color(0xFF4F46E5),
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                  const Positioned(
+                                    right: 0,
+                                    bottom: 0,
+                                    child: CircleAvatar(
+                                      radius: 14,
+                                      backgroundColor: Color(0xFF4F46E5),
+                                      child: Icon(
+                                        Icons.camera_alt,
+                                        size: 16,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
                                 ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              border: Border.all(
-                                color: const Color(0xFF5B4BDB)
-                                    .withOpacity(0.35),
-                                width: 2,
                               ),
                             ),
-                            child: Center(
-                              child: Text(
-                                _initialLetter,
-                                style: const TextStyle(
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF4F46E5),
-                                ),
-                              ),
-                            ),
-                          ),
                           const SizedBox(height: 24),
 
                           _buildLabel('Nama'),
@@ -287,6 +354,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const BackButton(
+                          color: Colors.white,
+                        ), // ← tambahkan baris ini
                         const Text(
                           'Profil Saya',
                           style: TextStyle(
@@ -348,4 +418,3 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 }
-

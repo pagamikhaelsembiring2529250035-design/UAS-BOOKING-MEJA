@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'akun.dart';
 
 // model
 class UserAccount {
@@ -47,7 +48,7 @@ class _SignUpPageState extends State<SignUpPage> {
     super.dispose();
   }
 
-  void _handleSignUp() {
+  Future<void> _handleSignUp() async   {
     if (_formKey.currentState!.validate()) {
       final email = _emailController.text.trim();
 
@@ -92,8 +93,13 @@ class _SignUpPageState extends State<SignUpPage> {
           ),
         ),
       );
-
-      // back ke login abis regis jadi : regis - login - masuk home page
+       await Akun.simpan(
+        _nameController.text.trim(),
+        _emailController.text.trim(),
+        _phoneController.text.trim(),
+        _passwordController.text,
+      );
+      if (!mounted) return;
       Navigator.pop(context);
     }
   }
