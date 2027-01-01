@@ -170,7 +170,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (!mounted || hasil == null || hasil.isEmpty) return;
     controller.text = hasil;
-    await _handleSave(); // langsung tersimpan
+    await _handleSave();
   }
 
   Future<void> _handleLogout() async {
