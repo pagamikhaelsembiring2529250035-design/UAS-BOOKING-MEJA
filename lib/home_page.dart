@@ -5,7 +5,6 @@ import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'profile_page.dart';
 import 'paga/konfirmasi_Screen.dart';
 import 'paga/transaksi_Screen.dart';
 
@@ -89,12 +88,14 @@ class HomePage extends StatefulWidget {
   final String nama;
   final String email;
   final String telepon;
+  final VoidCallback? onBukaProfil;
 
   const HomePage({
     super.key,
     this.nama = 'Nama Pengguna',
     this.email = 'nama@email.com',
     this.telepon = '08xxxxxxxxxx',
+    this.onBukaProfil,
   });
 
   @override
@@ -106,6 +107,7 @@ class _HomePageState extends State<HomePage> {
   String kategori = 'Semua';
   final Map<Menu, int> pesanan = {};
   Uint8List? foto;
+  String? nama;
 
   @override
   void initState() {
@@ -116,8 +118,11 @@ class _HomePageState extends State<HomePage> {
   Future<void> muatFoto() async {
     final prefs = await SharedPreferences.getInstance();
     final data = prefs.getString('foto');
-    if (data == null || !mounted) return;
-    setState(() => foto = base64Decode(data));
+    if (!mounted) return;
+    setState(() {
+      nama = prefs.getString('nama');
+      foto = data == null ? null : base64Decode(data);
+    });
   }
 
   int get total =>
@@ -154,20 +159,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Future<void> bukaProfil() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ProfilePage(
-          initialName: widget.nama,
-          initialEmail: widget.email,
-          initialPhone: widget.telepon,
-        ),
-      ),
-    );
-    muatFoto(); // dijalankan setelah kembali dari Profil
-  }
-
   Widget header() {
     return Container(
       decoration: const BoxDecoration(
@@ -185,7 +176,7 @@ class _HomePageState extends State<HomePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Halo, ${widget.nama}',
+                      'Halo, ${nama ?? widget.nama}',
                       style: const TextStyle(color: Colors.white70),
                     ),
                     const SizedBox(height: 4),
@@ -201,7 +192,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               GestureDetector(
-                onTap: bukaProfil,
+                 onTap: widget.onBukaProfil,
                 child: CircleAvatar(
                   radius: 26,
                   backgroundColor: Colors.white,

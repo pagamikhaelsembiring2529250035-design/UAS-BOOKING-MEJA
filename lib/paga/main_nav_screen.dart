@@ -62,7 +62,12 @@ class _MainNavScreenState extends State<MainNavScreen> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      HomePage(nama: _nama, email: _email, telepon: _telepon),
+      HomePage(
+        nama: _nama,
+        email: _email,
+        telepon: _telepon,
+        onBukaProfil: () => setState(() => _selectedIndex = 2),
+      ),
       const RiwayatScreen(),
       ProfilePage(
         initialName: _nama,

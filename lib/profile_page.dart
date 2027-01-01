@@ -35,9 +35,21 @@ class _ProfilePageState extends State<ProfilePage> {
   void initState() {
     super.initState();
     _muatFoto();
+    Future<void> _muatData() async {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      setState(() {
+        _nameController.text = prefs.getString('nama') ?? widget.initialName;
+        _emailController.text = prefs.getString('email') ?? widget.initialEmail;
+        _phoneController.text =
+            prefs.getString('telepon') ?? widget.initialPhone;
+      });
+    }
+
     _nameController = TextEditingController(text: widget.initialName);
     _emailController = TextEditingController(text: widget.initialEmail);
     _phoneController = TextEditingController(text: widget.initialPhone);
+    _muatData();
   }
 
   Future<void> _muatFoto() async {
@@ -122,6 +134,45 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  Future<void> _editData(
+    String judul,
+    TextEditingController controller, [
+    TextInputType keyboard = TextInputType.text,
+  ]) async {
+    var isi = controller.text;
+
+    final hasil = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Edit $judul'),
+        content: TextFormField(
+          initialValue: isi,
+          autofocus: true,
+          keyboardType: keyboard,
+          onChanged: (v) => isi = v,
+          decoration: InputDecoration(
+            labelText: judul,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, isi.trim()),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || hasil == null || hasil.isEmpty) return;
+    controller.text = hasil;
+    await _handleSave(); // langsung tersimpan
+  }
+
   Future<void> _handleLogout() async {
     await Akun.logout();
     DataTransaksi.daftarRiwayat.clear();
@@ -197,11 +248,12 @@ class _ProfilePageState extends State<ProfilePage> {
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _nameController,
-                            onChanged: (_) => setState(() {}),
+                            readOnly: true,
+                            onTap: () => _editData('Nama', _nameController),
                             decoration: _inputDecoration(
                               hint: 'Nama Pengguna',
                               icon: Icons.person_outline,
-                            ),
+                            ).copyWith(suffixIcon: const Icon(Icons.edit)),
                           ),
                           const SizedBox(height: 18),
 
@@ -209,11 +261,16 @@ class _ProfilePageState extends State<ProfilePage> {
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: _inputDecoration(
-                              hint: 'nama@email.com',
-                              icon: Icons.email_outlined,
+                            readOnly: true,
+                            onTap: () => _editData(
+                              'Email',
+                              _emailController,
+                              TextInputType.emailAddress,
                             ),
+                            decoration: _inputDecoration(
+                              hint: 'Email Pengguna',
+                              icon: Icons.email,
+                            ).copyWith(suffixIcon: const Icon(Icons.edit)),
                           ),
                           const SizedBox(height: 18),
 
@@ -221,49 +278,18 @@ class _ProfilePageState extends State<ProfilePage> {
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _phoneController,
-                            keyboardType: TextInputType.phone,
-                            decoration: _inputDecoration(
-                              hint: '08xxxxxxxxxx',
-                              icon: Icons.phone_outlined,
+                            readOnly: true,
+                            onTap: () => _editData(
+                              'No. HP',
+                              _phoneController,
+                              TextInputType.phone,
                             ),
+                            decoration: _inputDecoration(
+                              hint: 'No. HP',
+                              icon: Icons.phone,
+                            ).copyWith(suffixIcon: const Icon(Icons.edit)),
                           ),
                           const SizedBox(height: 30),
-
-                          Container(
-                            width: double.infinity,
-                            height: 54,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF2563EB), Color(0xFF7C3AED)],
-                              ),
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x404F46E5),
-                                  blurRadius: 12,
-                                  offset: Offset(0, 6),
-                                ),
-                              ],
-                            ),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(30),
-                                onTap: _handleSave,
-                                child: const Center(
-                                  child: Text(
-                                    'Simpan',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
 
                           SizedBox(
                             width: double.infinity,
@@ -281,7 +307,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 backgroundColor: Colors.white,
                               ),
                               child: const Text(
-                                'Keluar',
+                                'Sign Out',
                                 style: TextStyle(
                                   color: Color(0xFF4A3FC1),
                                   fontSize: 16,
@@ -362,7 +388,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const BackButton(color: Colors.white),
                         const Text(
                           'Profil Saya',
                           style: TextStyle(
